@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../scriptConfigSchema.json
+
+# Token addresses
+WETH: &WETH "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+wstETH: &wstETH "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+
+# Mellow protocol addresses
+mellowDepositQueue: &mellowDepositQueue "0xE707321B887b9da133AC5fCc5eDB78Ab177a152D"
+mellowRedeemQueue: &mellowRedeemQueue "0x1ae8C006b5C97707aa074AaeD42BecAD2CF80Da2"
+mellowRateOracle: &mellowRateOracle "0x00000000df0088bd598df1e4ae57943dc481907a"
+
+# Phantom token references (deployed via helpers)
+mpdStrETH_WETH: &mpdStrETH_WETH REF::Helpers::mellow_deposit_phantom_token
+mprStrETH_wstETH: &mprStrETH_wstETH REF::Helpers::mellow_redeem_phantom_token
+
+# Price Feeds
+ChainlinkFeedWethUsd: &ChainlinkFeedWethUsd "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"
+wstETHPriceFeed: &wstETHPriceFeed "0xe4aE88743c3834d0c492eAbC47384c84BcADC6a6"
+mpdStrETH_WETHPriceFeed: &mpdStrETH_WETHPriceFeed "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"
+mprStrETH_wstETHPriceFeed: &mprStrETH_wstETHPriceFeed "0xe4aE88743c3834d0c492eAbC47384c84BcADC6a6"
+
+helpers:
+  # 1. Deploy MellowFlexibleDepositGateway
+  mellow_deposit_queue_gateway:
+    type: GATEWAY::MELLOW_DEPOSIT_QUEUE
+    args:
+      _mellowDepositQueue: *mellowDepositQueue
+  # 2. Deploy MellowFlexibleRedeemGateway
+  mellow_redeem_queue_gateway:
+    type: GATEWAY::MELLOW_REDEEM_QUEUE
+    args:
+      _mellowRedeemQueue: *mellowRedeemQueue
+  # 3. Deploy MellowFlexibleDepositPhantomToken
+  mellow_deposit_phantom_token:
+    type: PHANTOM_TOKEN::MELLOW_DEPOSIT
+    args:
+      _depositQueueGateway: REF::Helpers::mellow_deposit_queue_gateway
+      _mellowRateOracle: *mellowRateOracle
+  # 4. Deploy MellowFlexibleRedeemPhantomToken
+  mellow_redeem_phantom_token:
+    type: PHANTOM_TOKEN::MELLOW_REDEEM
+    args:
+      _redeemQueueGateway: REF::Helpers::mellow_redeem_queue_gateway
+      _mellowRateOracle: *mellowRateOracle
+
+priceFeedStore:
+  - token: *WETH
+    priceFeedAddress: *ChainlinkFeedWethUsd
+    stalenessPeriod: 87300
+  - token: *wstETH
+    priceFeedAddress: *wstETHPriceFeed
+    stalenessPeriod: 87300
+  - token: *mpdStrETH_WETH
+    priceFeedAddress: *mpdStrETH_WETHPriceFeed
+    stalenessPeriod: 87300
+  - token: *mprStrETH_wstETH
+    priceFeedAddress: *mprStrETH_wstETHPriceFeed
+    stalenessPeriod: 87300
+
+WethCorrelatedCollateralTokens: &WethCorrelatedCollateralTokens
+  - address: *mpdStrETH_WETH
+    liquidationThreshold: 90
+  - address: *mprStrETH_wstETH
+    liquidationThreshold: 90
+  - address: *wstETH
+    liquidationThreshold: 90
+
+WethCorrelatedAdapters: &WethCorrelatedAdapters
+  - type: ADAPTER::MELLOW_DEPOSIT_QUEUE
+    target: REF::Helpers::mellow_deposit_queue_gateway
+    args:
+      _depositQueueGateway: REF::Helpers::mellow_deposit_queue_gateway
+      _referral: "0x0000000000000000000000000000000000000000"
+      _phantomToken: *mpdStrETH_WETH
+    configuration: {}
+  - type: ADAPTER::MELLOW_REDEEM_QUEUE
+    target: REF::Helpers::mellow_redeem_queue_gateway
+    args:
+      _redeemQueueGateway: REF::Helpers::mellow_redeem_queue_gateway
+      _phantomToken: *mprStrETH_wstETH
+    configuration: {}
+
+WethCorrelatedCM: &WethCorrelatedCM
+  minorVersion: 310
+  name: "Weth Correlated"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 3
+  degenNFT: "0x0000000000000000000000000000000000000000"
+  minDebt: 1000
+  maxDebt: 20000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 10000000
+  collateralTokens: *WethCorrelatedCollateralTokens
+  adapters: *WethCorrelatedAdapters
+
+marketAssets: &marketAssets
+  - address: *wstETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *wstETHPriceFeed
+    reservePriceFeed: *wstETHPriceFeed
+  - address: *mpdStrETH_WETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *mpdStrETH_WETHPriceFeed
+    reservePriceFeed: *mpdStrETH_WETHPriceFeed
+  - address: *mprStrETH_wstETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *mprStrETH_wstETHPriceFeed
+    reservePriceFeed: *mprStrETH_wstETHPriceFeed
+
+market:
+  minorVersion: 310
+  symbol: dWETH
+  name: WETH
+  underlyingAsset: *WETH
+  underlyingPriceFeed: *ChainlinkFeedWethUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *WethCorrelatedCM
