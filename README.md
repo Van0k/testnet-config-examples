@@ -125,6 +125,8 @@ gbx-cli run-testnet -c ./path_to_yaml_config --abi ./path_to_abi --bytecodes ./p
 - `-b, --bytecodes <path>` - Path to bytecodes.json (optional)
 - `--anvil-url <url>` - Anvil URL (default: `http://127.0.0.1:8545`)
 - `--abi <path>` - Path to external abi.json file (optional)
+- `--remote` - Launch remote testnet instead of deploying on anvil
+- `--chain-id <chain-id>` -  Chain id of target remote network (only needed with `--remote` flag)
 
 **Note:**
 
@@ -157,6 +159,15 @@ gbx-cli run-testnet --generate-schema --abi ./generated/abi.json
 
 # 6. Run testnet
 gbx-cli run-testnet --config ./my-config.yaml --anvil-url http://127.0.0.1:8545 --abi ./generated/abi.json --bytecode ./generated/bytecodes.json
+```
+
+### Case 2: Launch remote fork
+
+```bash
+# All steps from previous case
+
+# Remote testnet launch
+gbx-cli run-testnet --config ./my-config.yaml --abi ./generated/abi.json --bytecode ./generated/bytecodes.json --remote --chain-id 1 --access-token access_token
 ```
 
 ---
