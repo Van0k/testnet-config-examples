@@ -190,3 +190,11 @@ adapters:
     args:
       _gateway: REF::Helpers::midas_gateway
 ```
+
+### VSCode / Cursor
+
+Add this statement at the beginning of your market config file to enable schema validation and autocomplete:
+
+```yaml
+# yaml-language-server: $schema=../scriptConfigSchema.json
+```
