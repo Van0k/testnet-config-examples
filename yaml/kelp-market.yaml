@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=../scriptConfigSchema.json
+
+# 1. deploy KelpLRTDepositPoolGateway(0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0x036676389e48133B63a802f8635AD39E752D375D) https://github.com/Gearbox-protocol/integrations-v3/blob/mellow-flexible-vaults/contracts/helpers/kelp/KelpLRTDepositPoolGateway.sol
+# 2. deploy KelpLRTWithdrawalManagerGateway(0x62De59c08eB5dAE4b7E6F7a8cAd3006d6965ec16, 0xA1290d69c65A6Fe4DF752f95823fae25cB99e5A7, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2) https://github.com/Gearbox-protocol/integrations-v3/blob/mellow-flexible-vaults/contracts/helpers/kelp/KelpLRTWithdrawalManagerGateway.sol
+
+# Token addresses
+WETH: &WETH "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+rsETH: &rsETH "0xA1290d69c65A6Fe4DF752f95823fae25cB99e5A7"
+stETH: &stETH "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+kpwWETH: &kpwWETH REF::Helpers::kelp_lrt_withdrawal_phantom_token_weth
+kpwStETH: &kpwStETH REF::Helpers::kelp_lrt_withdrawal_phantom_token_steth
+
+# Price Feeds
+ChainlinkFeedEthUsd: &ChainlinkFeedWethUsd "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419" #staleness: 87300
+ChainlinkFeedRsethUsd: &ChainlinkFeedRsethUsd "0xc6ba50296b595149c30b55fdde92a4ef25ce1048" #staleness: 87300
+ChainlinkFeedStethUsd: &ChainlinkFeedStethUsd "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419" #staleness: 87300
+ChainlinkFeedKpwWethUsd: &ChainlinkFeedKpwWethUsd "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419" #staleness: 87300
+ChainlinkFeedKpwStethUsd: &ChainlinkFeedKpwStethUsd "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419" #staleness: 87300
+
+helpers:
+  kelp_lrt_deposit_pool_gateway:
+    type: GATEWAY::KELP_DEPOSIT_POOL
+    args:
+      _weth: *WETH
+      _depositPool: "0x036676389e48133B63a802f8635AD39E752D375D"
+  kelp_lrt_withdrawal_manager_gateway:
+    type: GATEWAY::KELP_WITHDRAWAL
+    args:
+      _withdrawalManager: "0x62De59c08eB5dAE4b7E6F7a8cAd3006d6965ec16"
+      _rsETH: *rsETH
+      _weth: *WETH
+  kelp_lrt_withdrawal_phantom_token_weth:
+    type: PHANTOM_TOKEN::KELP_WITHDRAWAL
+    args:
+      _withdrawalManagerGateway: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
+      _tokenOut: *WETH
+  kelp_lrt_withdrawal_phantom_token_steth:
+    type: PHANTOM_TOKEN::KELP_WITHDRAWAL
+    args:
+      _withdrawalManagerGateway: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
+      _tokenOut: *stETH
+
+priceFeedStore:
+  - token: *WETH
+    priceFeedAddress: *ChainlinkFeedWethUsd
+    stalenessPeriod: 87300
+  - token: *rsETH
+    priceFeedAddress: *ChainlinkFeedRsethUsd
+    stalenessPeriod: 87300
+  - token: *stETH
+    priceFeedAddress: *ChainlinkFeedStethUsd
+    stalenessPeriod: 87300
+  - token: *kpwWETH
+    priceFeedAddress: *ChainlinkFeedKpwWethUsd
+    stalenessPeriod: 87300
+  - token: *kpwStETH
+    priceFeedAddress: *ChainlinkFeedKpwStethUsd
+    stalenessPeriod: 87300
+
+WethCorrelatedCollateralTokens: &WethCorrelatedCollateralTokens
+  - address: *rsETH
+    liquidationThreshold: 90
+  - address: *stETH
+    liquidationThreshold: 90
+  - address: *kpwWETH
+    liquidationThreshold: 90
+  - address: *kpwStETH
+    liquidationThreshold: 90
+
+# WethCorrelatedAdapters: &WethCorrelatedAdapters
+#   type: KelpLRTDepositPoolAdapter #https://github.com/Gearbox-protocol/integrations-v3/blob/mellow-flexible-vaults/contracts/adapters/kelp/KelpLRTDepositPoolAdapter.sol
+#     - depositPoolGateway: #deployed KelpLRTDepositPoolGateway
+#     - _referralId: string(0)
+#   type: KelpLRTWithdrawalManagerAdapter #https://github.com/Gearbox-protocol/integrations-v3/blob/mellow-flexible-vaults/contracts/adapters/kelp/KelpLRTWithdrawalManagerAdapter.sol
+#     - _withdrawalManagerGateway: #deployed KelpLRTWithdrawalManagerGateway
+#     - _referralId: string(0)
+
+WethCorrelatedAdapters: &WethCorrelatedAdapters
+  - type: ADAPTER::KELP_DEPOSIT_POOL
+    target: REF::Helpers::kelp_lrt_deposit_pool_gateway
+    args:
+      _depositPoolGateway: REF::Helpers::kelp_lrt_deposit_pool_gateway
+      _referralId: "0"
+    configuration:
+      assets: []
+      allowed: []
+  - type: ADAPTER::KELP_WITHDRAWAL
+    target: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
+    args:
+      _withdrawalManagerGateway: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
+      _referralId: "0"
+    configuration:
+      tokensOut:
+        - tokenOut: *WETH
+          phantomToken: *kpwWETH
+          allowed: true
+        - tokenOut: *stETH
+          phantomToken: *kpwStETH
+          allowed: true
+
+WethCorrelatedCM: &WethCorrelatedCM
+  minorVersion: 310
+  name: "Weth Correlated"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 3
+  degenNFT: "0x0000000000000000000000000000000000000000"
+  minDebt: 1000
+  maxDebt: 20000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 10000000
+  collateralTokens: *WethCorrelatedCollateralTokens
+  adapters: *WethCorrelatedAdapters
+
+marketAssets: &marketAssets
+  - address: *rsETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedRsethUsd
+    reservePriceFeed: *ChainlinkFeedRsethUsd
+  - address: *stETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedStethUsd
+    reservePriceFeed: *ChainlinkFeedStethUsd
+  - address: *kpwWETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedKpwWethUsd
+    reservePriceFeed: *ChainlinkFeedKpwWethUsd
+  - address: *kpwStETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedKpwStethUsd
+    reservePriceFeed: *ChainlinkFeedKpwStethUsd
+
+market:
+  minorVersion: 310
+  symbol: dWETH
+  name: WETH
+  underlyingAsset: *WETH
+  underlyingPriceFeed: *ChainlinkFeedWethUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *WethCorrelatedCM

@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../scriptConfigSchema.json
+
+# Token addresses
+USDC: &USDC "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+USDT: &USDT "0xdac17f958d2ee523a2206206994597c13d831ec7"
+WETH: &WETH "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+
+# Price Feeds
+ChainlinkFeedUsdcUsd: &ChainlinkFeedUsdcUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a"
+ChainlinkFeedUsdtUsd: &ChainlinkFeedUsdtUsd "0x42a67aea2320003b5561eb2c86b4731994ed53d4"
+ChainlinkFeedWethUsd: &ChainlinkFeedWethUsd "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"
+
+UNIV4_ROUTER: &UNIV4_ROUTER "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+PERMIT_2: &PERMIT_2 "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+
+# Collateral Tokens
+UsdcVolatileCollateralTokens: &UsdcVolatileCollateralTokens
+  - address: *USDT
+    liquidationThreshold: 86
+  - address: *WETH
+    liquidationThreshold: 86
+
+helpers:
+  gateway_univ4:
+    type: GATEWAY::UNISWAP_V4
+    args:
+      _universalRouter: *UNIV4_ROUTER
+      _permit2: *PERMIT_2
+      _weth: *WETH
+
+priceFeedStore: []
+
+# Adapters
+UsdcVolatileAdapters: &UsdcVolatileAdapters
+  - type: ADAPTER::UNISWAP_V4_GATEWAY
+    target: REF::Helpers::gateway_univ4 # will be substituted with the deployed address
+    args:
+      _gateway: REF::Helpers::gateway_univ4
+    configuration:
+      pools:
+        - poolKey:
+            token0: *USDC
+            token1: *USDT
+            fee: 10
+            tickSpacing: 1
+            hooks: "0x0000000000000000000000000000000000000000"
+          allowed: true
+        - poolKey:
+            token0: "0x0000000000000000000000000000000000000000"
+            token1: *USDC
+            fee: 500
+            tickSpacing: 10
+            hooks: "0x0000000000000000000000000000000000000000"
+          allowed: true
+
+Tier1CM: &Tier1CM
+  minorVersion: 310
+  name: "USDC Volatile Tier 1"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 4
+  degenNFT: "0x0000000000000000000000000000000000000000"
+  minDebt: 1000
+  maxDebt: 20000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 10000000
+  collateralTokens: *UsdcVolatileCollateralTokens
+  adapters: *UsdcVolatileAdapters
+
+marketAssets: &marketAssets
+  - address: *USDT
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedUsdtUsd
+    reservePriceFeed: *ChainlinkFeedUsdtUsd
+  - address: *WETH
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedWethUsd
+    reservePriceFeed: *ChainlinkFeedWethUsd
+
+market:
+  minorVersion: 310
+  symbol: dUSDC
+  name: USDC
+  underlyingAsset: *USDC
+  underlyingPriceFeed: *ChainlinkFeedUsdcUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *Tier1CM

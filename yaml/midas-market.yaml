@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../scriptConfigSchema.json
+
+# Token addresses
+USDC: &USDC "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+wdMidas: &wdMidas REF::Helpers::midas_redemption_vault_phantom_token
+Midas: &Midas "0xbB51E2a15A9158EBE2b0Ceb8678511e063AB7a55"
+
+# Price Feeds
+ChainlinkFeedUsdcUsd: &ChainlinkFeedUsdcUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a" #staleness: 87300
+ChainlinkFeedMidasUsd: &ChainlinkFeedMidasUsd "0x698dA5D987a71b68EbF30C1555cfd38F190406b7" #staleness: 873000 (idk what's heartbeat there, just not to be stale)
+ChainlinkFeedWdMidasUsd: &ChainlinkFeedWdMidasUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a"
+
+helpers:
+  midas_redemption_vault_gateway:
+    type: GATEWAY::MIDAS_REDEMPTION_VAULT
+    args:
+      _midasRedemptionVault: "0x9B2C5E30E3B1F6369FC746A1C1E47277396aF15D"
+  midas_redemption_vault_phantom_token:
+    type: PHANTOM_TOKEN::MIDAS_REDEMPTION
+    args:
+      _gateway: REF::Helpers::midas_redemption_vault_gateway
+      _tokenOut: *USDC
+
+priceFeedStore:
+  # Midas
+  - token: *Midas
+    priceFeedAddress: *ChainlinkFeedMidasUsd
+    stalenessPeriod: 873000
+    feedName: "midas_feed"
+
+  # wdMidas
+  - token: REF::Helpers::midas_redemption_vault_phantom_token
+    priceFeedAddress: *ChainlinkFeedWdMidasUsd
+    stalenessPeriod: 87300
+    feedName: "wdmidas_feed"
+
+# Collateral Tokens
+UsdcCollateralTokens: &UsdcCollateralTokens
+  - address: *wdMidas
+    liquidationThreshold: 90
+  - address: *Midas
+    liquidationThreshold: 90
+
+# Adapters
+UsdcAdapters: &UsdcAdapters
+  - type: ADAPTER::MIDAS_ISSUANCE_VAULT
+    target: "0xfE8de16F2663c61187C1e15Fb04D773E6ac668CC"
+    args:
+      _midasIssuanceVault: "0xfE8de16F2663c61187C1e15Fb04D773E6ac668CC"
+      _referrerId: "0x0000000000000000000000000000000000000000"
+    configuration:
+      tokens:
+        - *USDC
+      allowed:
+        - true
+  - type: ADAPTER::MIDAS_REDEMPTION_VAULT
+    target: REF::Helpers::midas_redemption_vault_gateway
+    args:
+      _gateway: REF::Helpers::midas_redemption_vault_gateway
+    configuration:
+      configs:
+        - token: *USDC
+          phantomToken: *wdMidas
+          allowed: true
+
+UsdcTier1CM: &UsdcTier1CM
+  minorVersion: 310
+  name: "USDC Tier 1"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 2
+  degenNFT: "0x0000000000000000000000000000000000000000"
+  minDebt: 10000
+  maxDebt: 500000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 1000000000
+  collateralTokens: *UsdcCollateralTokens
+  adapters: *UsdcAdapters
+
+marketAssets: &marketAssets
+  - address: *Midas
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedMidasUsd
+    reservePriceFeed: *ChainlinkFeedMidasUsd
+  - address: *wdMidas
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedWdMidasUsd
+    reservePriceFeed: *ChainlinkFeedWdMidasUsd
+
+market:
+  minorVersion: 310
+  symbol: dUSDC
+  name: USD
+  underlyingAsset: *USDC
+  underlyingPriceFeed: *ChainlinkFeedUsdcUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *UsdcTier1CM
