@@ -1,0 +1,93 @@
+
+USDC: &USDC "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+upUSDC: &upUSDC "0x80E1048eDE66ec4c364b4F22C8768fc657FF6A42"
+wdUSDC: &wdUSDC REF::Helpers::upshift_withdrawal_phantom_token
+
+ChainlinkFeedUsdcUsd: &ChainlinkFeedUsdcUsd "0x8fFfFfd4AfB6115b954Bd326cbe7B4BA576818f6" #staleness: 87300
+
+helpers:
+  upshift_vault_gateway:
+    type: GATEWAY::UPSHIFT_VAULT
+    args:
+      _upshiftVault: *upUSDC
+  upshift_withdrawal_phantom_token:
+    type: PHANTOM_TOKEN::UPSHIFT_WITHDRAW
+    args:
+      _vault: *upUSDC
+      _gateway: REF::Helpers::upshift_vault_gateway
+
+priceFeedStore:
+  - token: *USDC
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+  - token: *upUSDC
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+  - token: *wdUSDC
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+
+UsdcCollateralTokens: &UsdcCollateralTokens
+  - address: *upUSDC
+    liquidationThreshold: 90
+  - address: *wdUSDC
+    liquidationThreshold: 90
+
+UsdcAdapters: &UsdcAdapters
+  - type: ADAPTER::UPSHIFT_VAULT
+    target: REF::Helpers::upshift_vault_gateway
+    args:
+      _gateway: REF::Helpers::upshift_vault_gateway
+      _stakedPhantomToken: REF::Helpers::upshift_withdrawal_phantom_token
+    configuration: {}
+
+UsdcCM: &UsdcCM
+  minorVersion: 310
+  name: "Usdc"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 3
+  degenNFT: "0x0000000000000000000000000000000000000000"
+  minDebt: 1000
+  maxDebt: 20000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 10000000
+  collateralTokens: *UsdcCollateralTokens
+  adapters: *UsdcAdapters
+
+marketAssets: &marketAssets
+  - address: *upUSDC
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedUsdcUsd
+    reservePriceFeed: *ChainlinkFeedUsdcUsd
+  - address: *wdUSDC
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedUsdcUsd
+    reservePriceFeed: *ChainlinkFeedUsdcUsd
+
+market:
+  minorVersion: 310
+  symbol: dUSDC
+  name: USDC
+  underlyingAsset: *USDC
+  underlyingPriceFeed: *ChainlinkFeedUsdcUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *UsdcCM

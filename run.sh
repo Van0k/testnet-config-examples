@@ -3,10 +3,10 @@
 # Run testnet with remote fork
 # Usage: ACCESS_TOKEN=your_token ./run.sh
 
-PATH_TO_CONFIG="yaml/mellow-market.yaml"
-PATH_TO_REPO="" # Path to integrations-v3 repo
+PATH_TO_CONFIG="yaml/upshift-market.yaml"
+PATH_TO_REPO="/Users/ivankamakin/Documents/Code/Gearbox/integrations-v3"
 
-ACCOUNT="0xda0002859B2d05F66a753d8241fCDE8623f26F4f"
+ACCOUNT="0xda00000035fef4082F78dEF6A8903bee419FbF8E"
 BYTECODES_PATH="${PATH_TO_REPO}/generated/bytecodes.json"
 ABI_PATH="${PATH_TO_REPO}/generated/abi.json"
 
@@ -25,7 +25,7 @@ gbx-cli run-testnet \
   --config ${PATH_TO_CONFIG} \
   --account ${ACCOUNT} \
   --abi ${ABI_PATH} \
-  --bytecodes ${BYTECODES_PATH}
-#   --remote \
-#   --chain-id 1 \
-#   --access-token ${ACCESS_TOKEN}
+  --bytecodes ${BYTECODES_PATH} \
+  --remote \
+  --chain-id 1 \
+  --access-token ${ACCESS_TOKEN}

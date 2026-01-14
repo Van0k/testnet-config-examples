@@ -82,8 +82,8 @@ WethCorrelatedAdapters: &WethCorrelatedAdapters
       _depositPoolGateway: REF::Helpers::kelp_lrt_deposit_pool_gateway
       _referralId: "0"
     configuration:
-      assets: []
-      allowed: []
+      assets: [*WETH, *stETH]
+      allowed: [true, true]
   - type: ADAPTER::KELP_WITHDRAWAL
     target: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
     args:

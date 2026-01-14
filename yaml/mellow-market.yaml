@@ -5,9 +5,10 @@ WETH: &WETH "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
 wstETH: &wstETH "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
 
 # Mellow protocol addresses
-mellowDepositQueue: &mellowDepositQueue "0xE707321B887b9da133AC5fCc5eDB78Ab177a152D"
+mellowDepositQueue: &mellowDepositQueue "0x2eA268f1018a4767bF5da42D531Ea9e943942A36"
 mellowRedeemQueue: &mellowRedeemQueue "0x1ae8C006b5C97707aa074AaeD42BecAD2CF80Da2"
 mellowRateOracle: &mellowRateOracle "0x00000000df0088bd598df1e4ae57943dc481907a"
+mellowShareToken: &mellowShareToken "0xcd3c0F51798D1daA92Fb192E57844Ae6cEE8a6c7"
 
 # Phantom token references (deployed via helpers)
 mpdStrETH_WETH: &mpdStrETH_WETH REF::Helpers::mellow_deposit_phantom_token
@@ -56,14 +57,20 @@ priceFeedStore:
   - token: *mprStrETH_wstETH
     priceFeedAddress: *mprStrETH_wstETHPriceFeed
     stalenessPeriod: 87300
+  - token: *mellowShareToken
+    priceFeedAddress: *wstETHPriceFeed
+    stalenessPeriod: 87300
 
 WethCorrelatedCollateralTokens: &WethCorrelatedCollateralTokens
+  - address: *mellowShareToken
+    liquidationThreshold: 90
+  - address: *wstETH
+    liquidationThreshold: 90
   - address: *mpdStrETH_WETH
     liquidationThreshold: 90
   - address: *mprStrETH_wstETH
     liquidationThreshold: 90
-  - address: *wstETH
-    liquidationThreshold: 90
+
 
 WethCorrelatedAdapters: &WethCorrelatedAdapters
   - type: ADAPTER::MELLOW_DEPOSIT_QUEUE
@@ -99,6 +106,11 @@ WethCorrelatedCM: &WethCorrelatedCM
   adapters: *WethCorrelatedAdapters
 
 marketAssets: &marketAssets
+  - address: *mellowShareToken
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *wstETHPriceFeed
+    reservePriceFeed: *wstETHPriceFeed
   - address: *wstETH
     quotaLimit: 10000000
     quotaIncreaseFee: 0
