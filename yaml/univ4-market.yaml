@@ -37,21 +37,22 @@ UsdcVolatileAdapters: &UsdcVolatileAdapters
     args:
       _gateway: REF::Helpers::gateway_univ4
     configuration:
-      pools:
-        - poolKey:
-            token0: *USDC
-            token1: *USDT
-            fee: 10
-            tickSpacing: 1
-            hooks: "0x0000000000000000000000000000000000000000"
-          allowed: true
-        - poolKey:
-            token0: "0x0000000000000000000000000000000000000000"
-            token1: *USDC
-            fee: 500
-            tickSpacing: 10
-            hooks: "0x0000000000000000000000000000000000000000"
-          allowed: true
+      setPoolKeyStatusBatch:
+        pools:
+          - poolKey:
+              token0: *USDC
+              token1: *USDT
+              fee: 10
+              tickSpacing: 1
+              hooks: "0x0000000000000000000000000000000000000000"
+            allowed: true
+          - poolKey:
+              token0: "0x0000000000000000000000000000000000000000"
+              token1: *USDC
+              fee: 500
+              tickSpacing: 10
+              hooks: "0x0000000000000000000000000000000000000000"
+            allowed: true
 
 Tier1CM: &Tier1CM
   minorVersion: 310

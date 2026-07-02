@@ -49,19 +49,21 @@ UsdcAdapters: &UsdcAdapters
       _midasIssuanceVault: "0xfE8de16F2663c61187C1e15Fb04D773E6ac668CC"
       _referrerId: "0x0000000000000000000000000000000000000000"
     configuration:
-      tokens:
-        - *USDC
-      allowed:
-        - true
+      setTokenAllowedStatusBatch:
+        tokens:
+          - *USDC
+        allowed:
+          - true
   - type: ADAPTER::MIDAS_REDEMPTION_VAULT
     target: REF::Helpers::midas_redemption_vault_gateway
     args:
       _gateway: REF::Helpers::midas_redemption_vault_gateway
     configuration:
-      configs:
-        - token: *USDC
-          phantomToken: *wdMidas
-          allowed: true
+      setTokenAllowedStatusBatch:
+        configs:
+          - token: *USDC
+            phantomToken: *wdMidas
+            allowed: true
 
 UsdcTier1CM: &UsdcTier1CM
   minorVersion: 310

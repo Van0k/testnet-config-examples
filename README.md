@@ -7,7 +7,7 @@ Quick guide for setting up and running Gearbox Protocol testnet.
 ### Global Installation (Recommended)
 
 ```bash
-npm install -g @gearbox-protocol/permissionless-cli
+npm install -g @gearbox-protocol/permissionless-cli@0.1.4
 ```
 
 After installation, the CLI is available as:
@@ -19,10 +19,10 @@ gbx-cli --help
 ### Local Installation
 
 ```bash
-npm install @gearbox-protocol/permissionless-cli
+npm install @gearbox-protocol/permissionless-cli@0.1.4
 
 # Use with npx
-npx gbx-cli --help
+npx -p @gearbox-protocol/permissionless-cli@0.1.4 gbx-cli --help
 ```
 
 ## Commands
@@ -158,7 +158,7 @@ gbx-cli run-testnet --generate-schema --abi ./generated/abi.json
 # 5. Create config
 
 # 6. Run testnet
-gbx-cli run-testnet --config ./my-config.yaml --anvil-url http://127.0.0.1:8545 --abi ./generated/abi.json --bytecode ./generated/bytecodes.json
+gbx-cli run-testnet --config ./my-config.yaml --anvil-url http://127.0.0.1:8545 --abi ./generated/abi.json --bytecodes ./generated/bytecodes.json
 ```
 
 ### Case 2: Launch remote fork
@@ -167,12 +167,31 @@ gbx-cli run-testnet --config ./my-config.yaml --anvil-url http://127.0.0.1:8545 
 # All steps from previous case
 
 # Remote testnet launch
-gbx-cli run-testnet --config ./my-config.yaml --abi ./generated/abi.json --bytecode ./generated/bytecodes.json --remote --chain-id 1 --access-token access_token
+gbx-cli run-testnet --config ./my-config.yaml --abi ./generated/abi.json --bytecodes ./generated/bytecodes.json --remote --chain-id 1 --access-token access_token
 ```
 
 ---
 
 ## Config File Examples
+
+This repository includes example market configs in `yaml/`:
+
+- `midas-market.yaml` — Midas issuance and redemption adapters.
+- `univ4-market.yaml` — Uniswap v4 gateway adapter.
+- `kelp-market.yaml` — Kelp deposit and withdrawal adapters.
+- `mellow-market.yaml` — Mellow deposit and redeem queue adapters.
+- `midas-gateway-market.yaml` — Midas Gateway adapter with two configuration actions.
+
+Adapter configuration is keyed by configurator function name. For example:
+
+```yaml
+configuration:
+  setInputTokenAllowedStatusBatch:
+    tokens: [...]
+    allowed: [...]
+  setOutputTokenAllowedStatusBatch:
+    configs: [...]
+```
 
 ### Understanding Address References (REF::)
 

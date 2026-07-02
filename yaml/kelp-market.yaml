@@ -82,21 +82,23 @@ WethCorrelatedAdapters: &WethCorrelatedAdapters
       _depositPoolGateway: REF::Helpers::kelp_lrt_deposit_pool_gateway
       _referralId: "0"
     configuration:
-      assets: []
-      allowed: []
+      setAssetStatusBatch:
+        assets: []
+        allowed: []
   - type: ADAPTER::KELP_WITHDRAWAL
     target: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
     args:
       _withdrawalManagerGateway: REF::Helpers::kelp_lrt_withdrawal_manager_gateway
       _referralId: "0"
     configuration:
-      tokensOut:
-        - tokenOut: *WETH
-          phantomToken: *kpwWETH
-          allowed: true
-        - tokenOut: *stETH
-          phantomToken: *kpwStETH
-          allowed: true
+      setTokensOutStatusBatch:
+        tokensOut:
+          - tokenOut: *WETH
+            phantomToken: *kpwWETH
+            allowed: true
+          - tokenOut: *stETH
+            phantomToken: *kpwStETH
+            allowed: true
 
 WethCorrelatedCM: &WethCorrelatedCM
   minorVersion: 310
