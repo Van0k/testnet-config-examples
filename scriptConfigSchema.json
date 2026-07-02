@@ -815,6 +815,108 @@
               "args"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "GATEWAY::MIDAS"
+              },
+              "args": {
+                "type": "object",
+                "properties": {
+                  "_midasIssuanceVault": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^REF::(Helpers::|PFS::)"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                      }
+                    ]
+                  },
+                  "_midasRedemptionVault": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^REF::(Helpers::|PFS::)"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                      }
+                    ]
+                  },
+                  "_accessControl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^REF::(Helpers::|PFS::)"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                      }
+                    ]
+                  },
+                  "_transferMaster": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^REF::(Helpers::|PFS::)"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                      }
+                    ]
+                  },
+                  "_allowedMarketConfigurator": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^REF::(Helpers::|PFS::)"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                      }
+                    ]
+                  },
+                  "_checkBorrowerGreenlist": {
+                    "type": "boolean"
+                  },
+                  "_expectedRedemptionDuration": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "_midasIssuanceVault",
+                  "_midasRedemptionVault",
+                  "_accessControl",
+                  "_transferMaster",
+                  "_allowedMarketConfigurator",
+                  "_checkBorrowerGreenlist",
+                  "_expectedRedemptionDuration"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "args"
+            ],
+            "additionalProperties": false
           }
         ]
       }
@@ -1867,40 +1969,45 @@
                         "configuration": {
                           "type": "object",
                           "properties": {
-                            "assets": {
-                              "type": "array",
-                              "items": {
-                                "anyOf": [
-                                  {
-                                    "type": "string",
-                                    "pattern": "^REF::(Helpers::|PFS::)"
-                                  },
-                                  {
-                                    "type": "string",
-                                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                            "setAssetStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "assets": {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^REF::(Helpers::|PFS::)"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                                      }
+                                    ]
                                   }
-                                ]
-                              }
-                            },
-                            "allowed": {
-                              "type": "array",
-                              "items": {
-                                "type": "boolean"
-                              }
+                                },
+                                "allowed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "assets",
+                                "allowed"
+                              ],
+                              "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "assets",
-                            "allowed"
-                          ],
                           "additionalProperties": false
                         }
                       },
                       "required": [
                         "type",
                         "target",
-                        "args",
-                        "configuration"
+                        "args"
                       ],
                       "additionalProperties": false
                     },
@@ -1951,59 +2058,64 @@
                         "configuration": {
                           "type": "object",
                           "properties": {
-                            "tokensOut": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "tokenOut": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string",
-                                        "pattern": "^REF::(Helpers::|PFS::)"
+                            "setTokensOutStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "tokensOut": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "tokenOut": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          }
+                                        ]
                                       },
-                                      {
-                                        "type": "string",
-                                        "pattern": "^0x[a-fA-F0-9]{40}$"
-                                      }
-                                    ]
-                                  },
-                                  "phantomToken": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string",
-                                        "pattern": "^REF::(Helpers::|PFS::)"
+                                      "phantomToken": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          }
+                                        ]
                                       },
-                                      {
-                                        "type": "string",
-                                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                                      "allowed": {
+                                        "type": "boolean"
                                       }
-                                    ]
-                                  },
-                                  "allowed": {
-                                    "type": "boolean"
+                                    },
+                                    "required": [
+                                      "tokenOut",
+                                      "phantomToken",
+                                      "allowed"
+                                    ],
+                                    "additionalProperties": false
                                   }
-                                },
-                                "required": [
-                                  "tokenOut",
-                                  "phantomToken",
-                                  "allowed"
-                                ],
-                                "additionalProperties": false
-                              }
+                                }
+                              },
+                              "required": [
+                                "tokensOut"
+                              ],
+                              "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "tokensOut"
-                          ],
                           "additionalProperties": false
                         }
                       },
                       "required": [
                         "type",
                         "target",
-                        "args",
-                        "configuration"
+                        "args"
                       ],
                       "additionalProperties": false
                     },
@@ -2607,40 +2719,45 @@
                         "configuration": {
                           "type": "object",
                           "properties": {
-                            "tokens": {
-                              "type": "array",
-                              "items": {
-                                "anyOf": [
-                                  {
-                                    "type": "string",
-                                    "pattern": "^REF::(Helpers::|PFS::)"
-                                  },
-                                  {
-                                    "type": "string",
-                                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                            "setTokenAllowedStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "tokens": {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^REF::(Helpers::|PFS::)"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                                      }
+                                    ]
                                   }
-                                ]
-                              }
-                            },
-                            "allowed": {
-                              "type": "array",
-                              "items": {
-                                "type": "boolean"
-                              }
+                                },
+                                "allowed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "tokens",
+                                "allowed"
+                              ],
+                              "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "tokens",
-                            "allowed"
-                          ],
                           "additionalProperties": false
                         }
                       },
                       "required": [
                         "type",
                         "target",
-                        "args",
-                        "configuration"
+                        "args"
                       ],
                       "additionalProperties": false
                     },
@@ -2687,59 +2804,64 @@
                         "configuration": {
                           "type": "object",
                           "properties": {
-                            "configs": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "token": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string",
-                                        "pattern": "^REF::(Helpers::|PFS::)"
+                            "setTokenAllowedStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "configs": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "token": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          }
+                                        ]
                                       },
-                                      {
-                                        "type": "string",
-                                        "pattern": "^0x[a-fA-F0-9]{40}$"
-                                      }
-                                    ]
-                                  },
-                                  "phantomToken": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string",
-                                        "pattern": "^REF::(Helpers::|PFS::)"
+                                      "phantomToken": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          }
+                                        ]
                                       },
-                                      {
-                                        "type": "string",
-                                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                                      "allowed": {
+                                        "type": "boolean"
                                       }
-                                    ]
-                                  },
-                                  "allowed": {
-                                    "type": "boolean"
+                                    },
+                                    "required": [
+                                      "token",
+                                      "phantomToken",
+                                      "allowed"
+                                    ],
+                                    "additionalProperties": false
                                   }
-                                },
-                                "required": [
-                                  "token",
-                                  "phantomToken",
-                                  "allowed"
-                                ],
-                                "additionalProperties": false
-                              }
+                                }
+                              },
+                              "required": [
+                                "configs"
+                              ],
+                              "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "configs"
-                          ],
                           "additionalProperties": false
                         }
                       },
                       "required": [
                         "type",
                         "target",
-                        "args",
-                        "configuration"
+                        "args"
                       ],
                       "additionalProperties": false
                     },
@@ -3324,103 +3446,108 @@
                         "configuration": {
                           "type": "object",
                           "properties": {
-                            "pools": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "poolKey": {
+                            "setPoolKeyStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "pools": {
+                                  "type": "array",
+                                  "items": {
                                     "type": "object",
                                     "properties": {
-                                      "token0": {
-                                        "anyOf": [
-                                          {
-                                            "type": "string",
-                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                      "poolKey": {
+                                        "type": "object",
+                                        "properties": {
+                                          "token0": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "pattern": "^REF::(Helpers::|PFS::)"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "pattern": "^0x[a-fA-F0-9]{40}$"
+                                              }
+                                            ]
                                           },
-                                          {
-                                            "type": "string",
-                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          "token1": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "pattern": "^REF::(Helpers::|PFS::)"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "pattern": "^0x[a-fA-F0-9]{40}$"
+                                              }
+                                            ]
+                                          },
+                                          "fee": {
+                                            "anyOf": [
+                                              {
+                                                "type": "number"
+                                              },
+                                              {
+                                                "type": "string"
+                                              }
+                                            ]
+                                          },
+                                          "tickSpacing": {
+                                            "anyOf": [
+                                              {
+                                                "type": "number"
+                                              },
+                                              {
+                                                "type": "string"
+                                              }
+                                            ]
+                                          },
+                                          "hooks": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "pattern": "^REF::(Helpers::|PFS::)"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "pattern": "^0x[a-fA-F0-9]{40}$"
+                                              }
+                                            ]
                                           }
-                                        ]
+                                        },
+                                        "required": [
+                                          "token0",
+                                          "token1",
+                                          "fee",
+                                          "tickSpacing",
+                                          "hooks"
+                                        ],
+                                        "additionalProperties": false
                                       },
-                                      "token1": {
-                                        "anyOf": [
-                                          {
-                                            "type": "string",
-                                            "pattern": "^REF::(Helpers::|PFS::)"
-                                          },
-                                          {
-                                            "type": "string",
-                                            "pattern": "^0x[a-fA-F0-9]{40}$"
-                                          }
-                                        ]
-                                      },
-                                      "fee": {
-                                        "anyOf": [
-                                          {
-                                            "type": "number"
-                                          },
-                                          {
-                                            "type": "string"
-                                          }
-                                        ]
-                                      },
-                                      "tickSpacing": {
-                                        "anyOf": [
-                                          {
-                                            "type": "number"
-                                          },
-                                          {
-                                            "type": "string"
-                                          }
-                                        ]
-                                      },
-                                      "hooks": {
-                                        "anyOf": [
-                                          {
-                                            "type": "string",
-                                            "pattern": "^REF::(Helpers::|PFS::)"
-                                          },
-                                          {
-                                            "type": "string",
-                                            "pattern": "^0x[a-fA-F0-9]{40}$"
-                                          }
-                                        ]
+                                      "allowed": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
-                                      "token0",
-                                      "token1",
-                                      "fee",
-                                      "tickSpacing",
-                                      "hooks"
+                                      "poolKey",
+                                      "allowed"
                                     ],
                                     "additionalProperties": false
-                                  },
-                                  "allowed": {
-                                    "type": "boolean"
                                   }
-                                },
-                                "required": [
-                                  "poolKey",
-                                  "allowed"
-                                ],
-                                "additionalProperties": false
-                              }
+                                }
+                              },
+                              "required": [
+                                "pools"
+                              ],
+                              "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "pools"
-                          ],
                           "additionalProperties": false
                         }
                       },
                       "required": [
                         "type",
                         "target",
-                        "args",
-                        "configuration"
+                        "args"
                       ],
                       "additionalProperties": false
                     },
@@ -3712,6 +3839,146 @@
                         "target",
                         "args",
                         "configuration"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "ADAPTER::MIDAS_GATEWAY"
+                        },
+                        "target": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^REF::(Helpers::|PFS::)"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^0x[a-fA-F0-9]{40}$"
+                            }
+                          ]
+                        },
+                        "args": {
+                          "type": "object",
+                          "properties": {
+                            "_gateway": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^REF::(Helpers::|PFS::)"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^0x[a-fA-F0-9]{40}$"
+                                }
+                              ]
+                            },
+                            "_referrerId": {
+                              "type": "string",
+                              "pattern": "^0x[a-fA-F0-9]*$"
+                            }
+                          },
+                          "required": [
+                            "_gateway",
+                            "_referrerId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "configuration": {
+                          "type": "object",
+                          "properties": {
+                            "setInputTokenAllowedStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "tokens": {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^REF::(Helpers::|PFS::)"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^0x[a-fA-F0-9]{40}$"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "allowed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "tokens",
+                                "allowed"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "setOutputTokenAllowedStatusBatch": {
+                              "type": "object",
+                              "properties": {
+                                "configs": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "token": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          }
+                                        ]
+                                      },
+                                      "phantomToken": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^REF::(Helpers::|PFS::)"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[a-fA-F0-9]{40}$"
+                                          }
+                                        ]
+                                      },
+                                      "allowed": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "token",
+                                      "phantomToken",
+                                      "allowed"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "configs"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "target",
+                        "args"
                       ],
                       "additionalProperties": false
                     }

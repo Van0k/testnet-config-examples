@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../scriptConfigSchema.json
+#
+# Example for ADAPTER::MIDAS_GATEWAY, which has two configurator-only actions:
+#   - setInputTokenAllowedStatusBatch(address[] tokens, bool[] allowed)
+#   - setOutputTokenAllowedStatusBatch(MidasAllowedTokenStatus[] configs)
+#
+# This config requires an ABI/bytecode registry generated from integrations-v3
+# artifacts that include GATEWAY::MIDAS and ADAPTER::MIDAS_GATEWAY v3.11.
+
+# Token addresses
+USDC: &USDC "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+Midas: &Midas "0xbB51E2a15A9158EBE2b0Ceb8678511e063AB7a55" # mEDGE mToken
+wdMidas: &wdMidas REF::Helpers::midas_redemption_vault_phantom_token
+ZERO: &ZERO "0x0000000000000000000000000000000000000000"
+ZERO32: &ZERO32 "0x0000000000000000000000000000000000000000000000000000000000000000"
+
+# Midas vaults (mainnet)
+MidasIssuanceVault: &MidasIssuanceVault "0xfE8de16F2663c61187C1e15Fb04D773E6ac668CC"
+MidasRedemptionVault: &MidasRedemptionVault "0x9B2C5E30E3B1F6369FC746A1C1E47277396aF15D"
+
+# Price Feeds
+ChainlinkFeedUsdcUsd: &ChainlinkFeedUsdcUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a"
+ChainlinkFeedMidasUsd: &ChainlinkFeedMidasUsd "0x698dA5D987a71b68EbF30C1555cfd38F190406b7"
+ChainlinkFeedWdMidasUsd: &ChainlinkFeedWdMidasUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a"
+
+helpers:
+  midas_gateway:
+    type: GATEWAY::MIDAS
+    args:
+      _midasIssuanceVault: *MidasIssuanceVault
+      _midasRedemptionVault: *MidasRedemptionVault
+      _accessControl: *ZERO
+      _transferMaster: *ZERO
+      _allowedMarketConfigurator: *ZERO
+      _checkBorrowerGreenlist: false
+      _expectedRedemptionDuration: 0
+  midas_redemption_vault_phantom_token:
+    type: PHANTOM_TOKEN::MIDAS_REDEMPTION
+    args:
+      _gateway: REF::Helpers::midas_gateway
+      _tokenOut: *USDC
+
+priceFeedStore:
+  - token: *Midas
+    priceFeedAddress: *ChainlinkFeedMidasUsd
+    stalenessPeriod: 873000
+    feedName: "midas_feed"
+  - token: *wdMidas
+    priceFeedAddress: *ChainlinkFeedWdMidasUsd
+    stalenessPeriod: 87300
+    feedName: "wdmidas_feed"
+
+# Collateral Tokens
+UsdcCollateralTokens: &UsdcCollateralTokens
+  - address: *Midas
+    liquidationThreshold: 90
+  - address: *wdMidas
+    liquidationThreshold: 90
+
+# Adapter with two configuration actions.
+UsdcAdapters: &UsdcAdapters
+  - type: ADAPTER::MIDAS_GATEWAY
+    target: REF::Helpers::midas_gateway
+    args:
+      _gateway: REF::Helpers::midas_gateway
+      _referrerId: *ZERO32
+    configuration:
+      setInputTokenAllowedStatusBatch:
+        tokens:
+          - *USDC
+        allowed:
+          - true
+      setOutputTokenAllowedStatusBatch:
+        configs:
+          - token: *USDC
+            phantomToken: *wdMidas
+            allowed: true
+
+UsdcTier1CM: &UsdcTier1CM
+  minorVersion: 310
+  name: "USDC Midas Gateway Tier 1"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 2
+  degenNFT: *ZERO
+  minDebt: 10000
+  maxDebt: 500000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 1000000000
+  collateralTokens: *UsdcCollateralTokens
+  adapters: *UsdcAdapters
+
+marketAssets: &marketAssets
+  - address: *Midas
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedMidasUsd
+    reservePriceFeed: *ChainlinkFeedMidasUsd
+  - address: *wdMidas
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedWdMidasUsd
+    reservePriceFeed: *ChainlinkFeedWdMidasUsd
+
+market:
+  minorVersion: 310
+  symbol: dUSDC
+  name: USDC
+  underlyingAsset: *USDC
+  underlyingPriceFeed: *ChainlinkFeedUsdcUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *UsdcTier1CM
