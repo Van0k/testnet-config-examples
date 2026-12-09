@@ -1,0 +1,242 @@
+# yaml-language-server: $schema=../scriptConfigSchema.json
+#
+# Midas v2 market on a Mainnet Anvil fork.
+# Vaults below were deployed via periphery-v3 `DeployMidasV2Fork.s.sol`
+# (plain DV/RV for mfONE + mGLOBAL). Addresses are stable for the same
+# `--fork-block-number` (verified at 26527770) + deployer sender/nonce.
+#
+# Requires registry from integrations-v3 midas-update:
+#   forge build --ast && gbx-cli generate-registry --input ./out --output ./generated
+# Admin for MarketConfigurator CREATE2: 0xda0002859B2d05F66a753d8241fCDE8623f26F4f
+#
+# Stack (one credit manager per Midas product — mirrors production):
+#   - mfONE CM: instant ADAPTER::MIDAS_ISSUANCE_VAULT + GATEWAY::MIDAS_REDEMPTION
+#   - mGLOBAL CM: deposit + redemption gateways (hybrid vaults)
+#   - mode 2 = Permissioned (AC taken dynamically from each vault)
+
+# Token addresses
+USDC: &USDC "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+mfONE: &mfONE "0x238a700eD6165261Cf8b2e544ba797BC11e466Ba"
+mGLOBAL: &mGLOBAL "0x7433806912Eae67919e66aea853d46Fa0aef98A8"
+wdMfONE: &wdMfONE REF::Helpers::mfone_redeem_gateway::Call::phantomToken
+wdMGlobal: &wdMGlobal REF::Helpers::mglobal_redeem_gateway::Call::phantomToken
+dMGlobal: &dMGlobal REF::Helpers::mglobal_deposit_gateway::Call::phantomToken
+ZERO: &ZERO "0x0000000000000000000000000000000000000000"
+ZERO32: &ZERO32 "0x0000000000000000000000000000000000000000000000000000000000000000"
+AddressProvider: &AddressProvider "0xF7f0a609BfAb9a0A98786951ef10e5FE26cC1E38"
+# CREATE2-predicted MarketConfigurator for gbx-cli admin 0xda00…2859 (same salt/params each run)
+MarketConfigurator: &MarketConfigurator "0x94acc47a854e121e0f472be9222d7bebfe6dd41e"
+
+# Fork-deployed Midas v2 vaults (Anvil / DeployMidasV2Fork)
+# Sender 0xf39F… at fork block 26527770 (mainnet nonce base); live AC + initializeV3 mTokens.
+MfoneDepositVault: &MfoneDepositVault "0xd14Aa271b2e1299E63D004A2BC70BeB69BB81925"
+MfoneRedemptionVault: &MfoneRedemptionVault "0x04b008fcE433FCfAa613a7C9DDc892450Fb29861"
+MglobalDepositVault: &MglobalDepositVault "0x4A9f7f3A0FDcBf5aaa7A730Ed583edc80d0596A2"
+MglobalRedemptionVault: &MglobalRedemptionVault "0xE208BD36211C8605FaB1ab62132eA6Dcf7502f4c"
+
+# Chainlink-style AggregatorV3 feeds (underlying aggregators behind Midas DataFeeds)
+ChainlinkFeedUsdcUsd: &ChainlinkFeedUsdcUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a" # staleness: 87300
+ChainlinkFeedMfoneUsd: &ChainlinkFeedMfoneUsd "0x8D51DBC85cEef637c97D02bdaAbb5E274850e68C"
+ChainlinkFeedMglobalUsd: &ChainlinkFeedMglobalUsd "0x66Aa9fcD63DF74e1f67A9452E6E59Fbc67f75E38"
+
+helpers:
+  mfone_redeem_gateway:
+    type: GATEWAY::MIDAS_REDEMPTION
+    args:
+      _midasRedemptionVault: *MfoneRedemptionVault
+      _quoteToken: *USDC
+      _mode: 2
+      _allowedMarketConfigurator: *MarketConfigurator
+      _expectedRedemptionDuration: 3024000
+      _withDelayedWithdrawals: true
+      _priceWithdrawalsByCurrentRate: true
+      _addressProvider: *AddressProvider
+
+  mglobal_deposit_gateway:
+    type: GATEWAY::MIDAS_DEPOSIT
+    args:
+      _midasDepositVault: *MglobalDepositVault
+      _tokenIn: *USDC
+      _referrerId: *ZERO32
+      _mode: 2
+      _allowedMarketConfigurator: *MarketConfigurator
+      _expectedDepositDuration: 3024000
+      _withDelayedDeposits: true
+      _priceDepositsByCurrentRate: true
+      _addressProvider: *AddressProvider
+
+  mglobal_redeem_gateway:
+    type: GATEWAY::MIDAS_REDEMPTION
+    args:
+      _midasRedemptionVault: *MglobalRedemptionVault
+      _quoteToken: *USDC
+      _mode: 2
+      _allowedMarketConfigurator: *MarketConfigurator
+      _expectedRedemptionDuration: 3024000
+      _withDelayedWithdrawals: true
+      _priceWithdrawalsByCurrentRate: true
+      _addressProvider: *AddressProvider
+
+priceFeedStore:
+  - token: *USDC
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+    feedName: "usdc_feed"
+
+  - token: *mfONE
+    priceFeedAddress: *ChainlinkFeedMfoneUsd
+    stalenessPeriod: 87300
+    feedName: "mfONE_feed"
+
+  - token: *mGLOBAL
+    priceFeedAddress: *ChainlinkFeedMglobalUsd
+    stalenessPeriod: 87300
+    feedName: "mGLOBAL_feed"
+
+  - token: *wdMfONE
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+    feedName: "wdMfONE_feed"
+
+  - token: *wdMGlobal
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+    feedName: "wdMGlobal_feed"
+
+  - token: *dMGlobal
+    priceFeedAddress: *ChainlinkFeedUsdcUsd
+    stalenessPeriod: 87300
+    feedName: "dMGlobal_feed"
+
+# --- mfONE credit suite (instant mint + delayed redeem) ---
+MfoneCollateralTokens: &MfoneCollateralTokens
+  - address: *mfONE
+    liquidationThreshold: 90
+  - address: *wdMfONE
+    liquidationThreshold: 90
+
+MfoneAdapters: &MfoneAdapters
+  - type: ADAPTER::MIDAS_ISSUANCE_VAULT
+    target: *MfoneDepositVault
+    args:
+      _issuanceVault: *MfoneDepositVault
+      _referrerId: *ZERO32
+    configuration:
+      setInputTokenStatusBatch:
+        tokens:
+          - *USDC
+        statuses:
+          - true
+
+  - type: ADAPTER::MIDAS_REDEEM_GATEWAY
+    target: REF::Helpers::mfone_redeem_gateway
+    args:
+      _gateway: REF::Helpers::mfone_redeem_gateway
+    configuration: {}
+
+MfoneCM: &MfoneCM
+  minorVersion: 310
+  name: "USDC Midas V2 mfONE"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 2
+  degenNFT: *ZERO
+  minDebt: 200000
+  maxDebt: 750000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 1000000000
+  collateralTokens: *MfoneCollateralTokens
+  adapters: *MfoneAdapters
+
+# --- mGLOBAL credit suite (hybrid deposit/redeem gateways) ---
+MglobalCollateralTokens: &MglobalCollateralTokens
+  - address: *mGLOBAL
+    liquidationThreshold: 90
+  - address: *wdMGlobal
+    liquidationThreshold: 90
+  - address: *dMGlobal
+    liquidationThreshold: 90
+
+MglobalAdapters: &MglobalAdapters
+  - type: ADAPTER::MIDAS_DEPOSIT_GATEWAY
+    target: REF::Helpers::mglobal_deposit_gateway
+    args:
+      _gateway: REF::Helpers::mglobal_deposit_gateway
+    configuration: {}
+
+  - type: ADAPTER::MIDAS_REDEEM_GATEWAY
+    target: REF::Helpers::mglobal_redeem_gateway
+    args:
+      _gateway: REF::Helpers::mglobal_redeem_gateway
+    configuration: {}
+
+MglobalCM: &MglobalCM
+  minorVersion: 310
+  name: "USDC Midas V2 mGLOBAL"
+  isExpired: false
+  expirationDate: 0
+  maxEnabledTokens: 3
+  degenNFT: *ZERO
+  minDebt: 200000
+  maxDebt: 750000
+  feeInterest: 25
+  feeLiquidation: 0.1
+  feeLiquidationExpired: 0.1
+  feeLiquidationPremium: 3
+  feeLiquidationPremiumExpired: 3
+  creditManagerDebtLimit: 1000000000
+  collateralTokens: *MglobalCollateralTokens
+  adapters: *MglobalAdapters
+
+marketAssets: &marketAssets
+  - address: *mfONE
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedMfoneUsd
+    reservePriceFeed: *ChainlinkFeedMfoneUsd
+  - address: *mGLOBAL
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedMglobalUsd
+    reservePriceFeed: *ChainlinkFeedMglobalUsd
+  - address: *wdMfONE
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedUsdcUsd
+    reservePriceFeed: *ChainlinkFeedUsdcUsd
+  - address: *wdMGlobal
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedUsdcUsd
+    reservePriceFeed: *ChainlinkFeedUsdcUsd
+  - address: *dMGlobal
+    quotaLimit: 10000000
+    quotaIncreaseFee: 0
+    mainPriceFeed: *ChainlinkFeedUsdcUsd
+    reservePriceFeed: *ChainlinkFeedUsdcUsd
+
+market:
+  minorVersion: 310
+  symbol: dUSDC
+  name: USDC
+  underlyingAsset: *USDC
+  underlyingPriceFeed: *ChainlinkFeedUsdcUsd
+  totalDebtLimit: 1000000000
+  irmConfig:
+    U_1: 70
+    U_2: 90
+    R_base: 0
+    R_slope1: 2
+    R_slope2: 5
+    R_slope3: 23
+    isBorrowingMoreU2Forbidden: true
+  rateKeeperConfig:
+    epochSeconds: 100
+  assets: *marketAssets
+  creditSuites:
+    - <<: *MfoneCM
+    - <<: *MglobalCM
