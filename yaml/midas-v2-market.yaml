@@ -3,7 +3,7 @@
 # Midas v2 market on a Mainnet Anvil fork.
 # Vaults below were deployed via periphery-v3 `DeployMidasV2Fork.s.sol`
 # (plain DV/RV for mfONE + mGLOBAL). Addresses are stable for the same
-# `--fork-block-number` (verified at 26527770) + deployer sender/nonce.
+# `--fork-block-number` (verified at 26598811) + deployer sender/nonce.
 #
 # Requires registry from integrations-v3 midas-update:
 #   forge build --ast && gbx-cli generate-registry --input ./out --output ./generated
@@ -28,11 +28,11 @@ AddressProvider: &AddressProvider "0xF7f0a609BfAb9a0A98786951ef10e5FE26cC1E38"
 MarketConfigurator: &MarketConfigurator "0x94acc47a854e121e0f472be9222d7bebfe6dd41e"
 
 # Fork-deployed Midas v2 vaults (Anvil / DeployMidasV2Fork)
-# Sender 0xf39F… at fork block 26527770 (mainnet nonce base); live AC + initializeV3 mTokens.
-MfoneDepositVault: &MfoneDepositVault "0xd14Aa271b2e1299E63D004A2BC70BeB69BB81925"
-MfoneRedemptionVault: &MfoneRedemptionVault "0x04b008fcE433FCfAa613a7C9DDc892450Fb29861"
-MglobalDepositVault: &MglobalDepositVault "0x4A9f7f3A0FDcBf5aaa7A730Ed583edc80d0596A2"
-MglobalRedemptionVault: &MglobalRedemptionVault "0xE208BD36211C8605FaB1ab62132eA6Dcf7502f4c"
+# Fork kPqRueCS, sender 0xf39F… at fork block 26598811 (mainnet nonce base); live AC + initializeV3 mTokens.
+MfoneDepositVault: &MfoneDepositVault "0x01cB0d1d8B37FeD0Eb1bABDe729284C53954DdDb"
+MfoneRedemptionVault: &MfoneRedemptionVault "0x1b315c9Eb55b4EC15b4B1BF71Db2726905541857"
+MglobalDepositVault: &MglobalDepositVault "0x3c43E6FF1dD6e8530A33C16Fc3e018460FD7A237"
+MglobalRedemptionVault: &MglobalRedemptionVault "0xf337011eD92ddf4653f9E919A522520cF5D0d101"
 
 # Chainlink-style AggregatorV3 feeds (underlying aggregators behind Midas DataFeeds)
 ChainlinkFeedUsdcUsd: &ChainlinkFeedUsdcUsd "0xb8087b4cee6bd4ad1b5dead85dd27614d96c965a" # staleness: 87300
